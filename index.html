@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anuncios - Vicente Donoso Torrez</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap');
+    .font-inter { font-family: 'Inter', sans-serif; }
+
+    :root {
+      --color-primary: #16a34a;
+      --color-accent: #15803d;
+      --color-light: #dcfce7;
+    }
+
+    .school-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #f0fdf4;
+      background-image:
+        radial-gradient(circle at 25% 25%, rgba(34, 197, 94, 0.1) 0%, transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(34, 197, 94, 0.1) 0%, transparent 55%);
+      z-index: -10;
+    }
+
+    .title-effect { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+
+    .announcement-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .announcement-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover { background-color: var(--color-accent); }
+
+    @keyframes highlight {
+      0% { background-color: rgba(34, 197, 94, 0.3); }
+      100% { background-color: transparent; }
+    }
+
+    .new-announcement { animation: highlight 2s ease-out; }
+  </style>
+</head>
+<body class="font-inter">
+  <div id="app" class="min-h-screen relative">
+    <div class="school-background"></div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white font-bold">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Vicente Donoso Torrez</h1>
+            <p class="text-sm text-gray-600">Educación secundaria de calidad</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="py-10 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800 title-effect">
+        Tablón de Anuncios
+      </h1>
+      <p class="text-lg text-gray-600 mb-8">Publica o consulta los anuncios más recientes de la institución.</p>
+      <button id="toggleFormBtn" class="btn-primary py-3 px-8 rounded-full font-semibold transition transform hover:scale-105 shadow-lg">
+        <i class="fas fa-plus mr-2"></i>Agregar Nuevo Anuncio
+      </button>
+    </section>
+
+    <!-- Formulario oculto -->
+    <section id="formSection" class="hidden bg-white rounded-xl shadow-lg max-w-2xl mx-auto p-6 mb-10">
+      <h2 class="text-2xl font-bold mb-4 text-gray-800">Nuevo Anuncio</h2>
+      <form id="announcementForm" class="space-y-4">
+        <label for="title" class="sr-only">Título del anuncio</label>
+        <input type="text" id="title" placeholder="Título del anuncio" required class="w-full border border-gray-300 rounded-lg p-2">
+        <label for="content" class="sr-only">Contenido del anuncio</label>
+        <textarea id="content" placeholder="Contenido del anuncio" required class="w-full border border-gray-300 rounded-lg p-2"></textarea>
+        <label for="category" class="sr-only">Categoría</label>
+        <select id="category" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Seleccionar categoría</option>
+          <option>Académicos</option>
+          <option>Deportes</option>
+          <option>Culturales</option>
+          <option>Salud</option>
+          <option>Urgentes</option>
+        </select>
+        <button type="submit" class="btn-primary w-full py-2 rounded-lg font-semibold">Publicar</button>
+      </form>
+    </section>
+
+    <!-- Filtros -->
+    <section class="py-4 bg-white/80 backdrop-blur-sm">
+      <div class="container mx-auto flex flex-wrap justify-center gap-2">
+        <button class="filter-btn px-4 py-2 bg-green-600 text-white rounded-full text-sm font-medium" data-category="Todos">Todos</button>
+        <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium" data-category="Académicos">Académicos</button>
+        <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium" data-category="Deportes">Deportes</button>
+        <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium" data-category="Culturales">Culturales</button>
+        <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium" data-category="Salud">Salud</button>
+        <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium" data-category="Urgentes">Urgentes</button>
+      </div>
+    </section>
+
+    <!-- Tablón -->
+    <section class="py-10 px-4">
+      <div class="container mx-auto">
+        <div id="announcements-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+      </div>
+    </section>
+
+    <footer class="py-6 bg-white text-center border-t border-green-200">
+      <p class="text-gray-600">&copy; 2025 Vicente Donoso Torrez. Todos los derechos reservados.</p>
+    </footer>
+  </div>
+
+  <script>
+    // === Datos iniciales actualizados ===
+    let ANNOUNCEMENTS_DATA = [
+      { id: 1, title: "Reunión de Apoderados", content: "Convocatoria a reunión general de apoderados el miércoles 12 a las 18:00 en el auditorio.", category: "Académicos", date: "2025-11-12", author: "Dirección", new: true },
+      { id: 2, title: "Taller de Primeros Auxilios", content: "Taller dirigido a estudiantes y profesores el viernes 14. Inscripciones abiertas en secretaria.", category: "Salud", date: "2025-11-14", author: "Enfermería", new: true },
+      { id: 3, title: "Campeonato Interescolar de Atletismo", content: "Nuestro equipo participará el sábado 22. Se busca apoyo de voluntarios para logística.", category: "Deportes", date: "2025-11-22", author: "Departamento de Educación Física", new: false }
+    ];
+
+    const container = document.getElementById("announcements-container");
+
+    function formatDate(dateString) {
+      const options = { year: "numeric", month: "long", day: "numeric" };
+      return new Date(dateString).toLocaleDateString("es-ES", options);
+    }
+
+    function getCategoryColor(category) {
+      const colors = {
+        "Académicos": "bg-blue-100 text-blue-800",
+        "Deportes": "bg-orange-100 text-orange-800",
+        "Culturales": "bg-purple-100 text-purple-800",
+        "Salud": "bg-red-100 text-red-800",
+        "Urgentes": "bg-red-200 text-red-900"
+      };
+      return colors[category] || "bg-gray-100 text-gray-800";
+    }
+
+    // Escape text to avoid innerHTML XSS issues
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAnnouncements(filter = "Todos") {
+      container.innerHTML = "";
+      const filtered = filter === "Todos" ? ANNOUNCEMENTS_DATA : ANNOUNCEMENTS_DATA.filter(a => a.category === filter);
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-gray-500 col-span-full">No hay anuncios en esta categoría.</p>`;
+        return;
+      }
+
+      filtered.forEach(a => {
+        const card = document.createElement("div");
+        card.className = `announcement-card bg-white rounded-xl shadow-md overflow-hidden ${a.new ? 'new-announcement' : ''}`;
+
+        // Build inner content safely using text nodes where possible
+        const inner = document.createElement("div");
+        inner.className = "p-6";
+
+        const top = document.createElement("div");
+        top.className = "flex justify-between items-start mb-4";
+
+        const categorySpan = document.createElement("span");
+        categorySpan.className = `px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(a.category)}`;
+        categorySpan.textContent = a.category;
+
+        top.appendChild(categorySpan);
+        inner.appendChild(top);
+
+        const h3 = document.createElement("h3");
+        h3.className = "text-xl font-bold text-gray-800 mb-2";
+        h3.textContent = a.title;
+        inner.appendChild(h3);
+
+        const p = document.createElement("p");
+        p.className = "text-gray-600 mb-4";
+        p.textContent = a.content;
+        inner.appendChild(p);
+
+        const meta = document.createElement("div");
+        meta.className = "flex justify-between items-center text-sm text-gray-500";
+
+        const dateDiv = document.createElement("div");
+        dateDiv.innerHTML = `<i class="far fa-calendar mr-1" aria-hidden="true"></i><time datetime="${escapeHtml(a.date)}">${escapeHtml(formatDate(a.date))}</time>`;
+
+        const authorDiv = document.createElement("div");
+        authorDiv.innerHTML = `<i class="far fa-user mr-1" aria-hidden="true"></i>${escapeHtml(a.author)}`;
+
+        meta.appendChild(dateDiv);
+        meta.appendChild(authorDiv);
+        inner.appendChild(meta);
+
+        card.appendChild(inner);
+
+        if (a.new) {
+          const badge = document.createElement("div");
+          badge.className = "bg-green-500 text-white text-center py-1 text-xs font-medium";
+          badge.textContent = "NUEVO";
+          card.appendChild(badge);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // === Filtros ===
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("bg-green-600", "text-white"));
+        btn.classList.add("bg-green-600", "text-white");
+        renderAnnouncements(btn.dataset.category);
+      });
+    });
+
+    // === Mostrar/Ocultar formulario ===
+    const formSection = document.getElementById("formSection");
+    document.getElementById("toggleFormBtn").addEventListener("click", () => {
+      formSection.classList.toggle("hidden");
+    });
+
+    // === Agregar nuevo anuncio ===
+    document.getElementById("announcementForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const content = document.getElementById("content").value.trim();
+      const category = document.getElementById("category").value;
+
+      if (!title || !content || !category) {
+        // simple inline feedback
+        window.alert("Por favor completa todos los campos.");
+        return;
+      }
+
+      const newAnnouncement = {
+        id: ANNOUNCEMENTS_DATA.length + 1,
+        title,
+        content,
+        category,
+        date: new Date().toISOString().split("T")[0],
+        author: "Administrador",
+        new: true
+      };
+
+      ANNOUNCEMENTS_DATA.unshift(newAnnouncement);
+      renderAnnouncements();
+      e.target.reset();
+      formSection.classList.add("hidden");
+      // notificación simple
+      window.alert("✅ Anuncio agregado correctamente");
+    });
+
+    renderAnnouncements();
+  </script>
+</body>
+</html>
